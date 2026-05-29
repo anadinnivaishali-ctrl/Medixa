@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor Page - Receptionists View | Medixa</title>
+    <link rel="stylesheet" href="../../assets/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background: #f8f9fa url('../../assets/images/background-receptionist.svg') center/cover fixed;
+        }
+        body::before {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.8) 0%, rgba(248, 250, 252, 0.85) 50%, rgba(255, 255, 255, 0.8) 100%);
+        }
+        .doctor-page-wrapper {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            color: #333;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        .patient-header {
+            border-bottom: 2px solid #ddd;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+        .record-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        .record-table th {
+            background: var(--primary-color);
+            color: white;
+            padding: 10px;
+            font-size: 12px;
+            text-align: left;
+            border: 1px solid #ddd;
+        }
+        .record-table td {
+            padding: 8px;
+            border: 1px solid #ddd;
+        }
+        .record-table input,
+        .record-table textarea,
+        .record-table select {
+            width: 100%;
+            padding: 6px;
+            font-size: 11px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-family: 'Inter', sans-serif;
+        }
+        .record-table textarea {
+            resize: vertical;
+            min-height: 50px;
+        }
+        .doctor-page-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #ddd;
+        }
+        .record-select-cell {
+            width: 40px;
+            text-align: center;
+        }
+        .selected-record {
+            background-color: #e6f7ff !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <h3><i class="fas fa-shield-alt"></i> Receptionists</h3>
+        </div>
+        
+        <ul class="sidebar-nav">
+            <li><a href="patient-management.html">
+                <i class="fas fa-users"></i> Patient Management
+            </a></li>
+            <li><a href="doctor-management.html">
+                <i class="fas fa-user-md"></i> Doctor Management
+            </a></li>
+            <li><a href="billing.html">
+                <i class="fas fa-file-invoice-dollar"></i> Billing
+            </a></li>
+        </ul>
+        
+        <div class="sidebar-footer">
+            <div class="sidebar-user">
+                <strong id="userName">User Name</strong>
+            </div>
+            <a href="login.html" class="btn btn-secondary btn-block btn-small">
+                <i class="fas fa-sign-out-alt"></i> Sign Out
+            </a>
+        </div>
+    </div>
+    
+    <!-- Main Content -->
+    <div class="main-content">
+        <a href="patient-management.html" class="back-btn">
+            <i class="fas fa-arrow-left"></i> Back
+        </a>
+        
+        <div class="doctor-page-wrapper">
+            <!-- Patient Details (1/4 A4) -->
+            <div class="patient-header">
+                <h3 style="color: var(--primary-color); margin-bottom: 15px;">
+                    <i class="fas fa-user"></i> Patient Details
+                </h3>
+                <div id="patientHeaderDetails"></div>
+            </div>
+            
+            <hr style="border: 1px solid #ddd; margin: 20px 0;">
+            
+            <!-- Record Table -->
+            <div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                    <h4 style="color: var(--primary-color);">
+                        <i class="fas fa-clipboard-list"></i> Medical Records
+                    </h4>
+                    <div style="display: flex; gap: 10px;">
+                        <button class="btn btn-primary btn-small" onclick="addRecord()">
+                            <i class="fas fa-plus"></i> Add Record
+                        </button>
+                        <button class="btn btn-danger btn-small" onclick="removeSelectedRecord()" id="removeRecordBtn" style="display: none;" disabled>
+                            <i class="fas fa-trash"></i> Remove
+                        </button>
+                    </div>
+                </div>
+                
+                <table class="record-table" id="recordTable">
+                    <thead>
+                        <tr>
+                            <th style="width: 40px;"></th>
+                            <th>Symptoms</th>
+                            <th>Cause</th>
+                            <th>Prescription</th>
+                            <th>Test</th>
+                            <th>Nurse</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recordTableBody">
+                        <!-- Records will be added here -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Footer -->
+            <div class="doctor-page-footer">
+                <div>
+                    <strong>Receptionist View</strong>
+                </div>
+                <div>
+                    <button class="btn btn-primary" onclick="saveSymptoms()">
+                        <i class="fas fa-save"></i> Save Symptoms
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <div id="message-container" style="margin-top: 20px;"></div>
+    </div>
+    
+    <script src="../../assets/js/main.js"></script>
+    <script src="../../assets/js/restricted.js"></script>
+    <script>
+        const userName = localStorage.getItem('receptionist_name') || 'User';
+        document.getElementById('userName').textContent = userName;
+        
+        let records = [];
+        let currentPatient = null;
+        let selectedRecordId = null;
+        
+        // Load patient details
+        const storedPatient = localStorage.getItem('current_patient');
+        if (storedPatient) {
+            currentPatient = JSON.parse(storedPatient);
+            displayPatientHeader(currentPatient);
+            loadDoctorPage(currentPatient.id);
+        }
+        
+        function displayPatientHeader(patient) {
+            const container = document.getElementById('patientHeaderDetails');
+            const photoPath = patient.photo_path ? `../../${patient.photo_path}` : null;
+            const photoHtml = photoPath ? `
+                <div style="margin-bottom: 10px;">
+                    <img src="${photoPath}" alt="Patient Photo" class="patient-photo" style="width: 90px; height: 90px; object-fit: cover; border-radius: 6px;" onerror="this.style.display='none'">
+                </div>
+            ` : '';
+            
+            const admissionBadge = patient.admission_status === 'admitted' 
+                ? '<div style="background: #dc3545; color: white; padding: 5px 10px; border-radius: 4px; font-weight: bold; margin-bottom: 10px; display: inline-block;"><i class="fas fa-bed"></i> ADMITTED</div>'
+                : '';
+            
+            container.innerHTML = `
+                ${photoHtml}
+                ${admissionBadge}
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 11px;">
+                    <div><strong>Name:</strong> ${patient.name}</div>
+                    <div><strong>Aadhaar:</strong> ${formatAadhaar(patient.aadhaar_number)}</div>
+                    <div><strong>DOB:</strong> ${formatDate(patient.date_of_birth)}</div>
+                    <div><strong>Age:</strong> ${patient.age} years | <strong>Gender:</strong> ${patient.gender}</div>
+                    <div style="grid-column: 1 / -1;"><strong>Address:</strong> ${patient.address}</div>
+                </div>
+            `;
+        }
+        
+        async function loadDoctorPage(patientId) {
+            try {
+                const response = await fetch(`../../api/get_doctor_page.php?patient_id=${patientId}`);
+                const result = await response.json();
+                
+                if (result.success && result.records && result.records.length > 0) {
+                    records = result.records;
+                    renderRecords();
+                } else {
+                    // If no records, show empty table - don't auto-add record
+                    records = [];
+                    renderRecords();
+                }
+            } catch (error) {
+                console.error('Error loading doctor page:', error);
+            }
+        }
+        
+        function renderRecords() {
+            const tbody = document.getElementById('recordTableBody');
+            tbody.innerHTML = '';
+            
+            if (records.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" style="text-align: center; color: var(--text-muted); padding: 20px;">
+                            No records yet. Click "Add Record" to create one.
+                        </td>
+                    </tr>
+                `;
+                updateRemoveButton();
+                return;
+            }
+            
+            records.forEach(record => {
+                const tr = document.createElement('tr');
+                tr.id = `record-row-${record.id}`;
+                if (record.id === selectedRecordId) {
+                    tr.classList.add('selected-record');
+                }
+                tr.addEventListener('click', () => selectRecord(record.id));
+                
+                tr.innerHTML = `
+                    <td class="record-select-cell" onclick="event.stopPropagation();">
+                        <input type="radio" name="recordSelection" ${record.id === selectedRecordId ? 'checked' : ''} 
+                               onclick="event.stopPropagation(); selectRecord(${record.id});">
+                    </td>
+                    <td>
+                        <textarea onchange="updateRecord(${record.id}, 'symptoms', this.value)" 
+                                  placeholder="Enter symptoms (Receptionist only)">${record.symptoms || ''}</textarea>
+                    </td>
+                    <td>
+                        <textarea readonly placeholder="Cause (Doctor only)">${record.cause || ''}</textarea>
+                    </td>
+                    <td>
+                        <textarea readonly placeholder="Prescription (Doctor only)">${record.prescription || ''}</textarea>
+                    </td>
+                    <td>
+                        <input type="text" readonly value="${record.test || ''}" placeholder="Tests (Doctor only)">
+                    </td>
+                    <td>
+                        <div id="nurse-${record.id}">
+                            ${record.nurse_medicines ? record.nurse_medicines.map((med, idx) => `
+                                <div class="nurse-medicine-item">
+                                    <input type="text" value="${med}" readonly style="flex: 1;">
+                                </div>
+                            `).join('') : ''}
+                        </div>
+                    </td>
+                    <td>
+                        <span style="padding: 4px 8px; border-radius: 4px; font-size: 11px; 
+                            background: ${record.nurse_status === 'done' ? 'var(--success)' : 'var(--warning)'}; 
+                            color: white;">
+                            ${record.nurse_status === 'done' ? 'Done' : 'Pending'}
+                        </span>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+            
+            updateRemoveButton();
+        }
+        
+        function selectRecord(id) {
+            if (!records.find(r => r.id === id)) {
+                return;
+            }
+            
+            selectedRecordId = id;
+            document.querySelectorAll('#recordTableBody tr').forEach(row => row.classList.remove('selected-record'));
+            const selectedRow = document.getElementById(`record-row-${id}`);
+            if (selectedRow) {
+                selectedRow.classList.add('selected-record');
+                const radio = selectedRow.querySelector('input[type="radio"]');
+                if (radio) {
+                    radio.checked = true;
+                }
+            }
+            updateRemoveButton();
+        }
+        
+        function removeSelectedRecord() {
+            if (!selectedRecordId) {
+                showError('Please select a record to remove.');
+                return;
+            }
+            
+            records = records.filter(r => r.id !== selectedRecordId);
+            selectedRecordId = records.length > 0 ? records[records.length - 1].id : null;
+            renderRecords();
+        }
+        
+        function updateRemoveButton() {
+            const removeBtn = document.getElementById('removeRecordBtn');
+            if (!removeBtn) return;
+            
+            if (records.length === 0) {
+                removeBtn.style.display = 'none';
+                return;
+            }
+            
+            removeBtn.style.display = 'inline-block';
+            removeBtn.disabled = !selectedRecordId;
+        }
+        
+        function addRecord() {
+            const record = {
+                id: Date.now(),
+                symptoms: '',
+                cause: '',
+                prescription: '',
+                test: '',
+                nurse_medicines: [],
+                nurse_status: 'pending'
+            };
+            records.push(record);
+            renderRecords();
+        }
+        
+        function updateRecord(id, field, value) {
+            const record = records.find(r => r.id === id);
+            if (record) {
+                record[field] = value;
+            }
+        }
+        
+        async function saveSymptoms() {
+            if (!currentPatient) {
+                showError('Patient not found');
+                return;
+            }
+            
+            if (records.length === 0) {
+                showError('No records to save');
+                return;
+            }
+            
+            try {
+                const response = await fetch('../../api/save_symptoms.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        patient_id: currentPatient.id,
+                        records: records
+                    })
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showSuccess('Symptoms saved successfully! They will be visible in doctor portal.');
+                } else {
+                    showError(result.message || 'Failed to save symptoms');
+                }
+            } catch (error) {
+                showError('Network error: ' + error.message);
+                console.error('Save symptoms error:', error);
+            }
+        }
+    </script>
+</body>
+</html>
+

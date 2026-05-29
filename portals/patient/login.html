@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Portal - Login | Medixa</title>
+    <link rel="stylesheet" href="../../assets/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background: #f8f9fa url('../../assets/images/background-patient.svg') center/cover fixed;
+        }
+        body::before {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.8) 0%, rgba(240, 255, 250, 0.85) 50%, rgba(255, 255, 255, 0.8) 100%);
+        }
+    </style>
+</head>
+<body>
+    <div class="form-container">
+        <a href="../../index.html" class="back-btn">
+            <i class="fas fa-arrow-left"></i> Back to Home
+        </a>
+        
+        <h2 class="form-title">
+            <i class="fas fa-user-injured"></i> Patient Portal
+        </h2>
+        
+        <div id="message-container"></div>
+        
+        <form id="patientLoginForm">
+            <div class="form-group">
+                <label class="form-label">
+                    <i class="fas fa-id-card"></i> Aadhaar Number
+                </label>
+                <input type="text" class="form-input" name="aadhaar" 
+                       data-aadhaar="true" placeholder="XXXX XXXX XXXX" maxlength="14" required>
+            </div>
+            
+            <button type="submit" class="btn btn-primary btn-block">
+                <i class="fas fa-sign-in-alt"></i> Login
+            </button>
+        </form>
+    </div>
+    
+    <script src="../../assets/js/main.js"></script>
+    <script src="../../assets/js/patient.js"></script>
+</body>
+</html>
+

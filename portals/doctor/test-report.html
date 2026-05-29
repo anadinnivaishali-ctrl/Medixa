@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Report | Medixa</title>
+    <link rel="stylesheet" href="../../assets/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background: #f8f9fa url('../../assets/images/background-doctor.svg') center/cover fixed;
+        }
+        body::before {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.8) 0%, rgba(240, 248, 255, 0.85) 50%, rgba(255, 255, 255, 0.8) 100%);
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <h3><i class="fas fa-user-md"></i> Doctor</h3>
+        </div>
+        
+        <ul class="sidebar-nav">
+            <li><a href="patient-login.html">
+                <i class="fas fa-user-injured"></i> Patient Login
+            </a></li>
+            <li><a href="doctor-page.html">
+                <i class="fas fa-file-alt"></i> Doctor Page
+            </a></li>
+            <li><a href="patient-final-report.html">
+                <i class="fas fa-file-medical"></i> Patient Final Report
+            </a></li>
+            <li><a href="test-report.html" class="active">
+                <i class="fas fa-vial"></i> Test Report
+            </a></li>
+        </ul>
+        
+        <div class="sidebar-footer">
+            <div class="sidebar-user">
+                <strong id="doctorName">Doctor Name</strong>
+            </div>
+            <a href="login.html" class="btn btn-secondary btn-block btn-small">
+                <i class="fas fa-sign-out-alt"></i> Sign Out
+            </a>
+        </div>
+    </div>
+    
+    <!-- Main Content -->
+    <div class="main-content">
+        <a href="doctor-page.html" class="back-btn">
+            <i class="fas fa-arrow-left"></i> Back
+        </a>
+        
+        <div class="card">
+            <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <i class="fas fa-vial"></i> Test Reports
+                </div>
+                <div id="testReportActions" style="display: none;">
+                    <button class="btn btn-secondary btn-small" id="summarizeAllBtn" onclick="summarizeAllCompleted()">
+                        <i class="fas fa-file-alt"></i> Summarize All
+                    </button>
+                </div>
+            </div>
+            
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Serial No.</th>
+                            <th>Test Name</th>
+                            <th>Status</th>
+                            <th>View</th>
+                            <th>Summarize</th>
+                        </tr>
+                    </thead>
+                    <tbody id="testReportsTable">
+                        <tr>
+                            <td colspan="5" style="text-align: center; color: var(--text-muted);">
+                                Loading test reports...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <!-- View Report Modal -->
+    <div id="reportModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 1000; overflow: auto;">
+        <div style="background: white; margin: 50px auto; padding: 30px; max-width: 800px; border-radius: 8px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h3 style="color: var(--primary-color);">Test Report</h3>
+                <button class="btn btn-secondary btn-small" onclick="closeModal()">
+                    <i class="fas fa-times"></i> Close
+                </button>
+            </div>
+            <div id="reportViewer">
+                <!-- Report content will be displayed here -->
+            </div>
+        </div>
+    </div>
+    
+    <!-- Summary Modal -->
+    <div id="summaryModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 1000; overflow: auto;">
+        <div style="background: white; margin: 50px auto; padding: 30px; max-width: 600px; border-radius: 8px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h3 style="color: var(--primary-color);">Test Summary</h3>
+                <button class="btn btn-secondary btn-small" onclick="closeSummaryModal()">
+                    <i class="fas fa-times"></i> Close
+                </button>
+            </div>
+            <div id="summaryMeta" style="font-weight: 600; margin-bottom: 10px;"></div>
+            <pre id="summaryText" style="white-space: pre-wrap; font-size: 13px; line-height: 1.5;"></pre>
+            <div id="summaryWarnings" style="margin-top: 10px; color: #c53030; font-size: 12px; display: none;"></div>
+        </div>
+    </div>
+    
+    <script src="../../assets/js/main.js"></script>
+    <script>
+        const doctorName = localStorage.getItem('doctor_name') || 'Doctor';
+        document.getElementById('doctorName').textContent = doctorName;
+        let completedTestIds = [];
+        
+        // Load test reports
+        loadTestReports();
+        
+        async function loadTestReports() {
+            const patient = JSON.parse(localStorage.getItem('current_patient'));
+            if (!patient) {
+                showError('Patient not found');
+                return;
+            }
+            completedTestIds = [];
+            
+            try {
+                const response = await fetch(`../../api/get_test_reports.php?patient_id=${patient.id}`);
+                const result = await response.json();
+                
+                const tbody = document.getElementById('testReportsTable');
+                tbody.innerHTML = '';
+                
+                if (result.success && result.reports && result.reports.length > 0) {
+                    result.reports.forEach((report, index) => {
+                        const isSummarizable = report.status === 'completed' && report.report_file_path;
+                        if (isSummarizable) {
+                            completedTestIds.push(report.id);
+                        }
+                        
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `
+                            <td>${index + 1}</td>
+                            <td>${report.test_name}</td>
+                            <td>
+                                <span style="padding: 4px 8px; border-radius: 4px; font-size: 11px; 
+                                    background: ${report.status === 'completed' ? 'var(--success)' : 'var(--warning)'}; 
+                                    color: white;">
+                                    ${report.status}
+                                </span>
+                            </td>
+                            <td>
+                                ${report.report_file_path ? `
+                                    <button class="btn btn-primary btn-small" onclick="viewReport('${report.report_file_path}', '${report.test_name}')">
+                                        <i class="fas fa-eye"></i> View
+                                    </button>
+                                ` : '<span style="color: var(--text-muted); font-size: 11px;">Pending</span>'}
+                            </td>
+                            <td>
+                                ${isSummarizable ? `
+                                    <button class="btn btn-secondary btn-small" onclick="summarizeSingleReport(${report.id})">
+                                        <i class="fas fa-file-alt"></i> Summarize
+                                    </button>
+                                ` : '<span style="color: var(--text-muted); font-size: 11px;">Awaiting upload</span>'}
+                            </td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+                    toggleSummarizeAllButton();
+                } else {
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="5" style="text-align: center; color: var(--text-muted);">
+                                No test reports available
+                            </td>
+                        </tr>
+                    `;
+                }
+                toggleSummarizeAllButton();
+            } catch (error) {
+                console.error('Error loading test reports:', error);
+                showError('Failed to load test reports');
+            }
+        }
+        
+        function toggleSummarizeAllButton() {
+            const actionContainer = document.getElementById('testReportActions');
+            if (!actionContainer) return;
+            actionContainer.style.display = completedTestIds.length > 1 ? 'block' : 'none';
+        }
+        
+        async function summarizeSingleReport(testRecordId) {
+            await summarizeTests([testRecordId]);
+        }
+        
+        async function summarizeAllCompleted() {
+            if (completedTestIds.length < 2) {
+                showError('Add at least two completed tests to summarize together.');
+                return;
+            }
+            await summarizeTests(completedTestIds);
+        }
+        
+        async function summarizeTests(testIds) {
+            if (!Array.isArray(testIds) || testIds.length === 0) {
+                showError('No tests selected for summary.');
+                return;
+            }
+            
+            const patient = JSON.parse(localStorage.getItem('current_patient'));
+            if (!patient) {
+                showError('Patient not found');
+                return;
+            }
+            
+            try {
+                const response = await fetch('../../api/summarize_test_report.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        patient_id: patient.id,
+                        test_record_ids: testIds
+                    })
+                });
+                
+                const result = await response.json();
+                if (result.success) {
+                    openSummaryModal(result.summary, result.tests_summarized || testIds.length, result.warnings || []);
+                } else {
+                    showError(result.message || 'Failed to summarize test report.');
+                }
+            } catch (error) {
+                console.error('Summarize tests error:', error);
+                showError('Failed to summarize test report.');
+            }
+        }
+        
+        function openSummaryModal(summaryText, count = 1, warnings = []) {
+            document.getElementById('summaryMeta').textContent = `${count} test(s) summarized`;
+            document.getElementById('summaryText').textContent = summaryText;
+            const warningsEl = document.getElementById('summaryWarnings');
+            if (warnings && warnings.length > 0) {
+                warningsEl.textContent = warnings.join(' ');
+                warningsEl.style.display = 'block';
+            } else {
+                warningsEl.textContent = '';
+                warningsEl.style.display = 'none';
+            }
+            document.getElementById('summaryModal').style.display = 'block';
+        }
+        
+        function closeSummaryModal() {
+            document.getElementById('summaryModal').style.display = 'none';
+        }
+        
+        function viewReport(filePath, testName) {
+            const modal = document.getElementById('reportModal');
+            const viewer = document.getElementById('reportViewer');
+            
+            viewer.innerHTML = `
+                <h4 style="margin-bottom: 15px;">${testName} Report</h4>
+                <iframe src="../../${filePath}" style="width: 100%; height: 600px; border: 1px solid #ddd;"></iframe>
+            `;
+            
+            modal.style.display = 'block';
+        }
+        
+        function closeModal() {
+            document.getElementById('reportModal').style.display = 'none';
+        }
+        
+        // Close modal on outside click
+        document.getElementById('reportModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+        
+        document.getElementById('summaryModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeSummaryModal();
+            }
+        });
+    </script>
+</body>
+</html>
+

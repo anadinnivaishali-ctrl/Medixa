@@ -1,0 +1,21 @@
+<svg width="1920" height="1080" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080">
+  <defs>
+    <linearGradient id="receptionGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#e8f5e9;stop-opacity:1" />
+      <stop offset="50%" style="stop-color:#f1f8e9;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#e0f2f1;stop-opacity:1" />
+    </linearGradient>
+    <pattern id="receptionPattern" x="0" y="0" width="150" height="150" patternUnits="userSpaceOnUse">
+      <circle cx="75" cy="75" r="2" fill="#00e6ac" opacity="0.15"/>
+      <path d="M 75 50 L 75 100 M 50 75 L 100 75" stroke="#00e6ac" stroke-width="1" opacity="0.1" stroke-linecap="round"/>
+    </pattern>
+    <filter id="receptionBlur" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="25"/>
+    </filter>
+  </defs>
+  <rect width="100%" height="100%" fill="url(#receptionGradient)"/>
+  <ellipse cx="10%" cy="15%" rx="400" ry="400" fill="#00e6ac" opacity="0.08" filter="url(#receptionBlur)"/>
+  <ellipse cx="90%" cy="85%" rx="450" ry="450" fill="#00cc99" opacity="0.06" filter="url(#receptionBlur)"/>
+  <rect width="100%" height="100%" fill="url(#receptionPattern)"/>
+</svg>
+

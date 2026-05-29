@@ -1,0 +1,161 @@
+<svg width="1920" height="1080" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080">
+  <defs>
+    <!-- Base Gradient Background -->
+    <linearGradient id="baseGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#e6f2ff;stop-opacity:1" />
+      <stop offset="30%" style="stop-color:#f0f8ff;stop-opacity:1" />
+      <stop offset="60%" style="stop-color:#e8f5e9;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#f1f8ff;stop-opacity:1" />
+    </linearGradient>
+    
+    <!-- Medical Device Glow -->
+    <radialGradient id="deviceGlow" cx="50%" cy="50%">
+      <stop offset="0%" style="stop-color:#00e6ac;stop-opacity:0.15" />
+      <stop offset="100%" style="stop-color:#00e6ac;stop-opacity:0" />
+    </radialGradient>
+    
+    <!-- Screen Pattern -->
+    <pattern id="screenPattern" x="0" y="0" width="200" height="150" patternUnits="userSpaceOnUse">
+      <rect width="200" height="150" fill="#1a237e" opacity="0.3"/>
+      <circle cx="100" cy="75" r="2" fill="#00e6ac" opacity="0.4"/>
+      <path d="M 50 75 L 150 75 M 100 25 L 100 125" stroke="#00e6ac" stroke-width="1" opacity="0.2" stroke-linecap="round"/>
+    </pattern>
+    
+    <!-- Data Grid Pattern -->
+    <pattern id="dataGrid" x="0" y="0" width="80" height="80" patternUnits="userSpaceOnUse">
+      <rect width="80" height="80" fill="none"/>
+      <line x1="0" y1="0" x2="80" y2="0" stroke="#00e6ac" stroke-width="0.5" opacity="0.1"/>
+      <line x1="0" y1="40" x2="80" y2="40" stroke="#00e6ac" stroke-width="0.5" opacity="0.1"/>
+      <line x1="0" y1="80" x2="80" y2="80" stroke="#00e6ac" stroke-width="0.5" opacity="0.1"/>
+      <line x1="0" y1="0" x2="0" y2="80" stroke="#00e6ac" stroke-width="0.5" opacity="0.1"/>
+      <line x1="40" y1="0" x2="40" y2="80" stroke="#00e6ac" stroke-width="0.5" opacity="0.1"/>
+      <line x1="80" y1="0" x2="80" y2="80" stroke="#00e6ac" stroke-width="0.5" opacity="0.1"/>
+      <circle cx="20" cy="20" r="1.5" fill="#00e6ac" opacity="0.2"/>
+      <circle cx="60" cy="60" r="1.5" fill="#00e6ac" opacity="0.2"/>
+    </pattern>
+    
+    <!-- Hexagonal Medical Icons Pattern -->
+    <pattern id="hexIcons" x="0" y="0" width="120" height="104" patternUnits="userSpaceOnUse">
+      <path d="M 60 0 L 110 26 L 110 78 L 60 104 L 10 78 L 10 26 Z" fill="none" stroke="#00e6ac" stroke-width="1" opacity="0.08"/>
+      <circle cx="60" cy="52" r="3" fill="#00e6ac" opacity="0.12"/>
+      <path d="M 60 42 L 60 62 M 42 52 L 78 52" stroke="#00e6ac" stroke-width="1" opacity="0.1" stroke-linecap="round"/>
+    </pattern>
+    
+    <!-- ECG Wave Pattern -->
+    <pattern id="ecgPattern" x="0" y="0" width="300" height="80" patternUnits="userSpaceOnUse">
+      <path d="M 0 40 Q 50 20 100 40 T 200 40 T 300 40" fill="none" stroke="#00e6ac" stroke-width="2" opacity="0.15"/>
+      <path d="M 0 50 Q 50 30 100 50 T 200 50 T 300 50" fill="none" stroke="#00e6ac" stroke-width="1.5" opacity="0.1"/>
+    </pattern>
+    
+    <!-- Blur Filters -->
+    <filter id="softBlur" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="30"/>
+    </filter>
+    
+    <filter id="mediumBlur" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="20"/>
+    </filter>
+  </defs>
+  
+  <!-- Base Background -->
+  <rect width="100%" height="100%" fill="url(#baseGradient)"/>
+  
+  <!-- Large Decorative Medical Devices (Blurred Background Elements) -->
+  <g opacity="0.4">
+    <!-- Desktop Monitor Shape (Top Left) -->
+    <rect x="50" y="100" width="400" height="280" rx="8" fill="#2c3e50" opacity="0.2" filter="url(#softBlur)"/>
+    <rect x="70" y="120" width="360" height="240" fill="url(#screenPattern)" opacity="0.3"/>
+    
+    <!-- Tablet Shape (Top Right) -->
+    <rect x="1400" y="80" width="300" height="400" rx="12" fill="#34495e" opacity="0.2" filter="url(#softBlur)"/>
+    <rect x="1450" y="130" width="200" height="300" fill="url(#dataGrid)" opacity="0.25"/>
+    
+    <!-- Smartphone Shape (Bottom Left) -->
+    <rect x="200" y="700" width="120" height="200" rx="15" fill="#1a237e" opacity="0.2" filter="url(#mediumBlur)"/>
+    <circle cx="260" cy="800" r="25" fill="url(#deviceGlow)" opacity="0.3"/>
+    
+    <!-- Another Tablet (Bottom Right) -->
+    <rect x="1500" y="750" width="350" height="250" rx="10" fill="#2c3e50" opacity="0.2" filter="url(#softBlur)"/>
+    <rect x="1550" y="800" width="250" height="150" fill="url(#hexIcons)" opacity="0.2"/>
+  </g>
+  
+  <!-- Medical Icons and Symbols (Subtle) -->
+  <g opacity="0.15">
+    <!-- Heart Icons -->
+    <path d="M 300 200 C 300 180, 320 160, 340 180 C 360 160, 380 180, 380 200 C 380 240, 340 280, 340 280 C 340 280, 300 240, 300 200 Z" fill="#00e6ac" filter="url(#mediumBlur)"/>
+    <path d="M 1600 300 C 1600 280, 1620 260, 1640 280 C 1660 260, 1680 280, 1680 300 C 1680 340, 1640 380, 1640 380 C 1640 380, 1600 340, 1600 300 Z" fill="#00e6ac" filter="url(#mediumBlur)"/>
+    
+    <!-- Medical Cross Icons -->
+    <g transform="translate(500, 600)">
+      <rect x="-15" y="-40" width="30" height="80" fill="#00e6ac" filter="url(#mediumBlur)"/>
+      <rect x="-40" y="-15" width="80" height="30" fill="#00e6ac" filter="url(#mediumBlur)"/>
+    </g>
+    
+    <g transform="translate(1400, 500)">
+      <rect x="-12" y="-35" width="24" height="70" fill="#00e6ac" filter="url(#mediumBlur)"/>
+      <rect x="-35" y="-12" width="70" height="24" fill="#00e6ac" filter="url(#mediumBlur)"/>
+    </g>
+  </g>
+  
+  <!-- Data Visualization Elements -->
+  <g opacity="0.2">
+    <!-- Bar Chart -->
+    <rect x="800" y="200" width="20" height="120" fill="#00e6ac" filter="url(#mediumBlur)"/>
+    <rect x="840" y="160" width="20" height="160" fill="#00e6ac" filter="url(#mediumBlur)"/>
+    <rect x="880" y="180" width="20" height="140" fill="#00e6ac" filter="url(#mediumBlur)"/>
+    <rect x="920" y="140" width="20" height="180" fill="#00e6ac" filter="url(#mediumBlur)"/>
+    <rect x="960" y="220" width="20" height="100" fill="#00e6ac" filter="url(#mediumBlur)"/>
+    
+    <!-- Line Graph -->
+    <path d="M 600 400 L 650 380 L 700 360 L 750 370 L 800 350 L 850 340" fill="none" stroke="#00e6ac" stroke-width="3" filter="url(#mediumBlur)"/>
+    <circle cx="600" cy="400" r="4" fill="#00e6ac" filter="url(#mediumBlur)"/>
+    <circle cx="650" cy="380" r="4" fill="#00e6ac" filter="url(#mediumBlur)"/>
+    <circle cx="700" cy="360" r="4" fill="#00e6ac" filter="url(#mediumBlur)"/>
+    <circle cx="750" cy="370" r="4" fill="#00e6ac" filter="url(#mediumBlur)"/>
+    <circle cx="800" cy="350" r="4" fill="#00e6ac" filter="url(#mediumBlur)"/>
+    <circle cx="850" cy="340" r="4" fill="#00e6ac" filter="url(#mediumBlur)"/>
+  </g>
+  
+  <!-- Pattern Overlays -->
+  <rect width="100%" height="100%" fill="url(#dataGrid)" opacity="0.3"/>
+  <rect width="100%" height="100%" fill="url(#hexIcons)" opacity="0.2"/>
+  <rect width="100%" height="100%" fill="url(#ecgPattern)" opacity="0.25"/>
+  
+  <!-- Subtle Network Lines -->
+  <g stroke="#00e6ac" stroke-width="1" opacity="0.08" fill="none">
+    <line x1="0" y1="300" x2="1920" y2="300"/>
+    <line x1="0" y1="600" x2="1920" y2="600"/>
+    <line x1="0" y1="900" x2="1920" y2="900"/>
+    <line x1="500" y1="0" x2="500" y2="1080"/>
+    <line x1="1000" y1="0" x2="1000" y2="1080"/>
+    <line x1="1500" y1="0" x2="1500" y2="1080"/>
+  </g>
+  
+  <!-- Connection Dots (Network Nodes) -->
+  <g fill="#00e6ac" opacity="0.12">
+    <circle cx="500" cy="300" r="4" filter="url(#mediumBlur)"/>
+    <circle cx="1000" cy="300" r="4" filter="url(#mediumBlur)"/>
+    <circle cx="1500" cy="300" r="4" filter="url(#mediumBlur)"/>
+    <circle cx="500" cy="600" r="4" filter="url(#mediumBlur)"/>
+    <circle cx="1000" cy="600" r="4" filter="url(#mediumBlur)"/>
+    <circle cx="1500" cy="600" r="4" filter="url(#mediumBlur)"/>
+    <circle cx="500" cy="900" r="4" filter="url(#mediumBlur)"/>
+    <circle cx="1000" cy="900" r="4" filter="url(#mediumBlur)"/>
+    <circle cx="1500" cy="900" r="4" filter="url(#mediumBlur)"/>
+  </g>
+  
+  <!-- Connecting Lines Between Nodes -->
+  <g stroke="#00e6ac" stroke-width="1.5" opacity="0.1" fill="none">
+    <line x1="500" y1="300" x2="1000" y2="300"/>
+    <line x1="1000" y1="300" x2="1500" y2="300"/>
+    <line x1="500" y1="600" x2="1000" y2="600"/>
+    <line x1="1000" y1="600" x2="1500" y2="600"/>
+    <line x1="500" y1="300" x2="500" y2="600"/>
+    <line x1="1000" y1="300" x2="1000" y2="600"/>
+    <line x1="1500" y1="300" x2="1500" y2="600"/>
+  </g>
+  
+  <!-- Overlay for Readability -->
+  <rect width="100%" height="100%" fill="url(#baseGradient)" opacity="0.3"/>
+</svg>
+

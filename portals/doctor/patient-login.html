@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Login | Doctor Portal</title>
+    <link rel="stylesheet" href="../../assets/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background: #f8f9fa url('../../assets/images/background-doctor.svg') center/cover fixed;
+        }
+        body::before {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.8) 0%, rgba(240, 248, 255, 0.85) 50%, rgba(255, 255, 255, 0.8) 100%);
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <h3><i class="fas fa-user-md"></i> Doctor</h3>
+        </div>
+        
+        <ul class="sidebar-nav" id="patientNavMenu">
+            <li><a href="patient-login.html" class="active">
+                <i class="fas fa-user-injured"></i> Patient Login
+            </a></li>
+        </ul>
+        
+        <div class="sidebar-footer">
+            <div class="sidebar-user">
+                <strong id="doctorName">Doctor Name</strong>
+            </div>
+            <a href="login.html" class="btn btn-secondary btn-block btn-small">
+                <i class="fas fa-sign-out-alt"></i> Sign Out
+            </a>
+        </div>
+    </div>
+    
+    <!-- Main Content -->
+    <div class="main-content">
+        <a href="dashboard.html" class="back-btn">
+            <i class="fas fa-arrow-left"></i> Back
+        </a>
+        
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-user-injured"></i> Patient Login
+            </div>
+            
+            <div id="message-container"></div>
+            
+            <form id="patientLoginForm">
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-id-card"></i> Aadhaar Number
+                    </label>
+                    <input type="text" class="form-input" name="aadhaar" 
+                           data-aadhaar="true" placeholder="XXXX XXXX XXXX" maxlength="14" required>
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-block">
+                    <i class="fas fa-sign-in-alt"></i> Login
+                </button>
+            </form>
+            
+            <!-- Patient Details Display -->
+            <div id="patientDetailsDisplay" style="display: none; margin-top: 30px;">
+                <div class="patient-details-card">
+                    <h4><i class="fas fa-user"></i> Patient Information</h4>
+                    <div id="patientInfoContent"></div>
+                </div>
+                
+                <div style="margin-top: 20px;">
+                    <h4 style="font-size: 14px; color: var(--primary-color); margin-bottom: 15px;">
+                        <i class="fas fa-clipboard-list"></i> Available Options
+                    </h4>
+                    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                        <a href="doctor-page.html" class="btn btn-primary">
+                            <i class="fas fa-file-alt"></i> Doctor Page
+                        </a>
+                        <a href="patient-final-report.html" class="btn btn-primary">
+                            <i class="fas fa-file-medical"></i> Patient Final Report
+                        </a>
+                        <a href="test-report.html" class="btn btn-primary">
+                            <i class="fas fa-vial"></i> Test Report
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="../../assets/js/main.js"></script>
+    <script src="../../assets/js/doctor.js"></script>
+    <script>
+        const doctorName = localStorage.getItem('doctor_name') || 'Doctor';
+        document.getElementById('doctorName').textContent = doctorName;
+        
+        // Update sidebar menu after patient login
+        const patientNavMenu = document.getElementById('patientNavMenu');
+        const currentPatient = localStorage.getItem('current_patient');
+        
+        if (currentPatient) {
+            const patient = JSON.parse(currentPatient);
+            displayPatientDetails(patient);
+            
+            // Add sub-menu items
+            patientNavMenu.innerHTML = `
+                <li><a href="patient-login.html" class="active">
+                    <i class="fas fa-user-injured"></i> Patient Login
+                </a></li>
+                <li><a href="doctor-page.html">
+                    <i class="fas fa-file-alt"></i> Doctor Page
+                </a></li>
+                <li><a href="patient-final-report.html">
+                    <i class="fas fa-file-medical"></i> Patient Final Report
+                </a></li>
+                <li><a href="test-report.html">
+                    <i class="fas fa-vial"></i> Test Report
+                </a></li>
+            `;
+        }
+        
+        function displayPatientDetails(patient) {
+            const displayContainer = document.getElementById('patientDetailsDisplay');
+            const infoContent = document.getElementById('patientInfoContent');
+            
+            if (!displayContainer || !infoContent) return;
+            
+            const photoPath = patient.photo_path ? `../../${patient.photo_path}` : null;
+            const photoHtml = photoPath ? `<img src="${photoPath}" alt="Patient Photo" class="patient-photo" onerror="this.style.display='none'">` : '';
+            
+            infoContent.innerHTML = `
+                ${photoHtml}
+                <div class="detail-row">
+                    <span class="detail-label">Name:</span>
+                    <span class="detail-value">${patient.name}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Aadhaar:</span>
+                    <span class="detail-value">${formatAadhaar(patient.aadhaar_number)}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Date of Birth:</span>
+                    <span class="detail-value">${formatDate(patient.date_of_birth)}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Age:</span>
+                    <span class="detail-value">${patient.age} years</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Gender:</span>
+                    <span class="detail-value">${patient.gender}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Address:</span>
+                    <span class="detail-value">${patient.address}</span>
+                </div>
+                ${patient.cause ? `
+                <div class="detail-row">
+                    <span class="detail-label">Cause:</span>
+                    <span class="detail-value">${patient.cause}</span>
+                </div>
+                ` : ''}
+            `;
+            
+            displayContainer.style.display = 'block';
+        }
+    </script>
+</body>
+</html>
+

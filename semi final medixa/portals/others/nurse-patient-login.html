@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Login | Nurse Portal</title>
+    <link rel="stylesheet" href="../../assets/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background: #f8f9fa url('../../assets/images/background-nurse.svg') center/cover fixed;
+        }
+        body::before {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.8) 0%, rgba(255, 248, 240, 0.85) 50%, rgba(255, 255, 255, 0.8) 100%);
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <h3><i class="fas fa-user-nurse"></i> Nurse</h3>
+        </div>
+        
+        <ul class="sidebar-nav">
+            <li><a href="nurse-patient-login.html" class="active">
+                <i class="fas fa-user-injured"></i> Patient Login
+            </a></li>
+        </ul>
+        
+        <div class="sidebar-footer">
+            <div class="sidebar-user">
+                <strong id="nurseName">Nurse Name</strong>
+            </div>
+            <a href="login.html" class="btn btn-secondary btn-block btn-small">
+                <i class="fas fa-sign-out-alt"></i> Sign Out
+            </a>
+        </div>
+    </div>
+    
+    <!-- Main Content -->
+    <div class="main-content">
+        <a href="nurse-dashboard.html" class="back-btn">
+            <i class="fas fa-arrow-left"></i> Back
+        </a>
+        
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-user-injured"></i> Patient Login
+            </div>
+            
+            <div id="message-container"></div>
+            
+            <form id="nursePatientLoginForm">
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-id-card"></i> Aadhaar Number
+                    </label>
+                    <input type="text" class="form-input" name="aadhaar" 
+                           data-aadhaar="true" placeholder="XXXX XXXX XXXX" maxlength="14" required>
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-block">
+                    <i class="fas fa-sign-in-alt"></i> Login
+                </button>
+            </form>
+            
+            <!-- Prescriptions Display -->
+            <div id="prescriptionsDisplay" style="display: none; margin-top: 30px;">
+                <h4 style="font-size: 22px; color: var(--primary-color); margin-bottom: 15px;">
+                    <i class="fas fa-pills"></i> Doctor Prescriptions
+                </h4>
+                <div style="margin-bottom: 15px; padding: 10px; background: #f8f9fa; border-radius: 4px;">
+                    <div class="form-group" style="margin-bottom: 10px;">
+                        <label class="form-label">Nurse Name</label>
+                        <input type="text" id="nurseNameInput" class="form-input" placeholder="Enter your name">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Shift</label>
+                        <select id="shiftSelect" class="form-select">
+                            <option value="">Select Shift</option>
+                            <option value="day">Day Shift</option>
+                            <option value="night">Night Shift</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Medicine</th>
+                                <th>Dosage</th>
+                                <th>Given</th>
+                                <th>Given At</th>
+                            </tr>
+                        </thead>
+                        <tbody id="prescriptionsTable">
+                            <!-- Prescriptions will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="../../assets/js/main.js"></script>
+    <script src="../../assets/js/others.js"></script>
+    <script>
+        const nurseName = localStorage.getItem('nurse_name') || 'Nurse';
+        document.getElementById('nurseName').textContent = nurseName;
+        
+        // Set default nurse name in input if available
+        const nurseNameInput = document.getElementById('nurseNameInput');
+        if (nurseNameInput) {
+            nurseNameInput.value = nurseName;
+        }
+        
+        // Load prescriptions if patient is already logged in
+        const currentPatient = localStorage.getItem('nurse_current_patient');
+        if (currentPatient) {
+            try {
+                const patient = JSON.parse(currentPatient);
+                if (patient && patient.id) {
+                    console.log('Loading prescriptions for patient ID:', patient.id);
+                    loadPrescriptions(patient.id);
+                } else {
+                    console.error('Invalid patient data - missing ID:', patient);
+                    showError('Invalid patient data. Please login again.');
+                }
+            } catch (parseError) {
+                console.error('Error parsing patient data:', parseError);
+                localStorage.removeItem('nurse_current_patient');
+            }
+        }
+        
+        async function loadPrescriptions(patientId) {
+            if (!patientId) {
+                console.error('No patient ID provided');
+                showError('Patient ID is required');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`../../api/get_nurse_prescriptions.php?patient_id=${patientId}`);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const responseText = await response.text();
+                let result;
+                try {
+                    result = JSON.parse(responseText);
+                } catch (parseError) {
+                    console.error('Invalid JSON response:', responseText.substring(0, 200));
+                    showError('Invalid response from server');
+                    return;
+                }
+                
+                const tbody = document.getElementById('prescriptionsTable');
+                if (!tbody) {
+                    console.error('Prescriptions table body not found');
+                    return;
+                }
+                
+                tbody.innerHTML = '';
+                
+                if (result.success && result.prescriptions && result.prescriptions.length > 0) {
+                    result.prescriptions.forEach(prescription => {
+                        const tr = document.createElement('tr');
+                        const givenAt = prescription.given_at 
+                            ? new Date(prescription.given_at).toLocaleString('en-IN', { 
+                                year: 'numeric', month: 'short', day: 'numeric', 
+                                hour: '2-digit', minute: '2-digit' 
+                            })
+                            : '-';
+                        tr.innerHTML = `
+                            <td>${prescription.medicine_name || 'N/A'}</td>
+                            <td>${prescription.dosage || 'N/A'}</td>
+                            <td>
+                                <select class="form-select" onchange="updateMedicineStatus(${prescription.id}, this.value === 'done')" 
+                                        style="width: 100px;">
+                                    <option value="pending" ${!prescription.given_status ? 'selected' : ''}>Pending</option>
+                                    <option value="done" ${prescription.given_status ? 'selected' : ''}>Done</option>
+                                </select>
+                            </td>
+                            <td style="font-size: 11px;">${givenAt}</td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+                    document.getElementById('prescriptionsDisplay').style.display = 'block';
+                    showSuccess(`Loaded ${result.prescriptions.length} prescription(s)`);
+                } else {
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="4" style="text-align: center; color: var(--text-muted); padding: 20px;">
+                                No prescriptions available for this patient. The doctor may not have prescribed any medicines yet.
+                            </td>
+                        </tr>
+                    `;
+                    document.getElementById('prescriptionsDisplay').style.display = 'block';
+                }
+            } catch (error) {
+                console.error('Error loading prescriptions:', error);
+                showError('Failed to load prescriptions: ' + error.message);
+            }
+        }
+        
+        async function updateMedicineStatus(prescriptionId, given) {
+            const nurseNameInput = document.getElementById('nurseNameInput');
+            const shiftSelect = document.getElementById('shiftSelect');
+            
+            if (!nurseNameInput || !nurseNameInput.value.trim()) {
+                showError('Please enter your name first');
+                if (nurseNameInput) nurseNameInput.focus();
+                return;
+            }
+            
+            if (!shiftSelect || !shiftSelect.value) {
+                showError('Please select your shift first');
+                if (shiftSelect) shiftSelect.focus();
+                return;
+            }
+            
+            try {
+                const response = await fetch('../../api/update_medicine_status.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        prescription_id: prescriptionId,
+                        given_status: given,
+                        nurse_id: localStorage.getItem('nurse_id'),
+                        nurse_name: nurseNameInput.value.trim(),
+                        shift: shiftSelect.value
+                    })
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const responseText = await response.text();
+                let result;
+                try {
+                    result = JSON.parse(responseText);
+                } catch (parseError) {
+                    console.error('Invalid JSON response:', responseText.substring(0, 200));
+                    throw new Error('Invalid response from server');
+                }
+                
+                if (result.success) {
+                    showSuccess(given ? 'Medicine marked as given' : 'Medicine marked as not given');
+                    // Reload prescriptions to show updated timestamp
+                    const currentPatient = localStorage.getItem('nurse_current_patient');
+                    if (currentPatient) {
+                        setTimeout(() => {
+                            loadPrescriptions(JSON.parse(currentPatient).id);
+                        }, 500);
+                    }
+                } else {
+                    showError(result.message || 'Failed to update status');
+                }
+            } catch (error) {
+                showError('Network error. Please try again.');
+                console.error('Update error:', error);
+            }
+        }
+    </script>
+</body>
+</html>
+

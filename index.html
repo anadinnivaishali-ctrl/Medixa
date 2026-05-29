@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medixa - Smart Healthcare Management System</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <img src="assets/images/medixa-logo.svg" alt="Medixa Logo" class="logo-image">
+            </div>
+            <ul class="nav-menu">
+                <li><a href="#home" class="nav-link">Home</a></li>
+                <li><a href="#portals" class="nav-link">Portals</a></li>
+                <li><a href="#about" class="nav-link">About Us</a></li>
+                <li><a href="#contact" class="nav-link">Contact Us</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Home Section -->
+    <section id="home" class="section home-section">
+        <div class="container">
+            <div class="welcome-content">
+                <h1 class="welcome-title">Welcome to Medixa</h1>
+                <p class="welcome-subtitle">Revolutionizing Healthcare Management with Smart Technology</p>
+                <p class="welcome-description">A secure, paperless, and interconnected hospital management system designed to streamline operations and enhance patient care.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Portals Section -->
+    <section id="portals" class="section portals-section">
+        <div class="container">
+            <h2 class="section-title">Access Portals</h2>
+            <div class="portals-grid">
+                <div class="portal-card" onclick="window.location.href='portals/restricted/login.html'">
+                    <i class="fas fa-shield-alt"></i>
+                    <h3>Receptionists</h3>
+                    <p>Receptionist Portal</p>
+                </div>
+                <div class="portal-card" onclick="window.location.href='portals/doctor/login.html'">
+                    <i class="fas fa-user-md"></i>
+                    <h3>Doctor</h3>
+                    <p>Doctor Portal</p>
+                </div>
+                <div class="portal-card" onclick="window.location.href='portals/others/login.html'">
+                    <i class="fas fa-flask"></i>
+                    <h3>Others</h3>
+                    <p>Lab & Nurse Portal</p>
+                </div>
+                <div class="portal-card" onclick="window.location.href='portals/patient/login.html'">
+                    <i class="fas fa-user-injured"></i>
+                    <h3>Patient</h3>
+                    <p>Patient Portal</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Us Section -->
+    <section id="about" class="section about-section">
+        <div class="container">
+            <h2 class="section-title">About Medixa</h2>
+            <div class="about-content">
+                <div class="about-text">
+                    <h3>Revolutionizing Healthcare Management</h3>
+                    <p>Welcome to Medixa, an innovative smart healthcare management system designed to streamline and enhance the operations of Outpatient Departments (OPD) and related medical services. Our vision is to create a seamless, efficient, and patient-centric platform that simplifies administrative tasks for medical professionals and improves the overall healthcare experience.</p>
+                    
+                    <h4>Our Mission</h4>
+                    <p>At Medixa, we are driven by the mission to leverage modern technology to build intuitive and robust solutions for the healthcare sector. We aim to reduce manual overhead, minimize errors, and ensure quick access to critical patient information, ultimately contributing to better patient care and operational efficiency.</p>
+                    
+                    <h4>What Medixa Offers</h4>
+                    <ul>
+                        <li><i class="fas fa-check-circle"></i> OPD Management: Efficient portal for managing outpatient registrations, patient queues, and initial consultations</li>
+                        <li><i class="fas fa-check-circle"></i> Patient Registration & Records: Streamlined process for new patient intake, including Aadhaar-based verification and secure record keeping</li>
+                        <li><i class="fas fa-check-circle"></i> Doctor & Lab Portals: Dedicated interfaces for doctors to view patient history and for lab personnel to manage test results</li>
+                        <li><i class="fas fa-check-circle"></i> Intuitive User Experience: Modern, responsive design ensuring ease of use for all stakeholders</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="team-section">
+                <h3 class="team-title">Meet the Team: The Innovators Behind Medixa</h3>
+                <p class="team-intro">Medixa is proudly developed by a passionate team of four software developers from Government Engineering College Karwar.</p>
+                
+                <div class="team-grid">
+                    <div class="team-member">
+                        <div class="member-image">
+                            <img src="assets/images/team/vaishali.jpg" alt="Vaishali" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                            <i class="fas fa-user-circle" style="display: none;"></i>
+                        </div>
+                        <h4>Vaishali</h4>
+                        <p class="member-role">Software Developer</p>
+                        <p class="member-quote">"Driven by a passion for clean code and user-centric design, Vaishali brings expertise in front-end development and a keen eye for detail to Medixa."</p>
+                        <p class="member-contact"><i class="fas fa-phone"></i> +91 98765 43210</p>
+                    </div>
+                    
+                    <div class="team-member">
+                        <div class="member-image">
+                            <img src="assets/images/team/vaishnavi.jpg" alt="Vaishnavi" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                            <i class="fas fa-user-circle" style="display: none;"></i>
+                        </div>
+                        <h4>Vaishnavi</h4>
+                        <p class="member-role">Software Developer</p>
+                        <p class="member-quote">"With a strong foundation in logic and problem-solving, Vaishnavi focuses on the system's architecture and ensuring its scalability for future enhancements."</p>
+                        <p class="member-contact"><i class="fas fa-phone"></i> +91 98765 43211</p>
+                    </div>
+                    
+                    <div class="team-member">
+                        <div class="member-image">
+                            <img src="assets/images/team/chandan.jpg" alt="Chandan" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                            <i class="fas fa-user-circle" style="display: none;"></i>
+                        </div>
+                        <h4>Chandan</h4>
+                        <p class="member-role">Software Developer</p>
+                        <p class="member-quote">"Chandan is instrumental in translating complex requirements into elegant solutions, with a focus on seamless data flow and efficient system performance."</p>
+                        <p class="member-contact"><i class="fas fa-phone"></i> +91 98765 43212</p>
+                    </div>
+                    
+                    <div class="team-member">
+                        <div class="member-image">
+                            <img src="assets/images/team/pruthvi.jpg" alt="Pruthvi" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                            <i class="fas fa-user-circle" style="display: none;"></i>
+                        </div>
+                        <h4>Pruthvi</h4>
+                        <p class="member-role">Software Developer</p>
+                        <p class="member-quote">"Bringing creativity and innovation to the team, Pruthvi is dedicated to enhancing the visual appeal and overall user interaction of the Medixa platform."</p>
+                        <p class="member-contact"><i class="fas fa-phone"></i> +91 98765 43213</p>
+                    </div>
+                </div>
+                
+                <div class="institution-info">
+                    <p><strong>Government Engineering College Karwar</strong></p>
+                    <p>Department of Computer Science & Engineering</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Us Section -->
+    <section id="contact" class="section contact-section">
+        <div class="container">
+            <h2 class="section-title">Contact Us</h2>
+            <div class="contact-content">
+                <div class="contact-info">
+                    <h3>Medixa Project Team</h3>
+                    <p>We are thrilled to present the Medixa Smart Healthcare Management System. For any inquiries, feedback, or to learn more about our project, please feel free to reach out to our dedicated team.</p>
+                    
+                    <div class="contact-details">
+                        <div class="contact-item">
+                            <i class="fas fa-envelope"></i>
+                            <div>
+                                <strong>Email</strong>
+                                <p>info.medixa@example.com</p>
+                            </div>
+                        </div>
+                        
+                        <div class="contact-item">
+                            <i class="fas fa-phone"></i>
+                            <div>
+                                <strong>Phone (Mobile)</strong>
+                                <p>+91 98765 43210 (Project Lead - Dummy)</p>
+                            </div>
+                        </div>
+                        
+                        <div class="contact-item">
+                            <i class="fas fa-phone-alt"></i>
+                            <div>
+                                <strong>Telephone (Landline)</strong>
+                                <p>08382-290XXX (Dummy - for institutional contact)</p>
+                            </div>
+                        </div>
+                        
+                        <div class="contact-item">
+                            <i class="fas fa-clock"></i>
+                            <div>
+                                <strong>Operating Hours</strong>
+                                <p>24 Hours a Day, 7 Days a Week<br>
+                                Round-the-Clock Service Availability</p>
+                            </div>
+                        </div>
+                        
+                        <div class="contact-item">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <div>
+                                <strong>Project Address</strong>
+                                <p>Medixa Project Team<br>
+                                Department of Computer Science & Engineering<br>
+                                Government Engineering College Karwar<br>
+                                Shirwad, Karwar - 581301<br>
+                                Karnataka, India</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <p class="contact-note"><i class="fas fa-info-circle"></i> For direct contact with individual team members, please refer to the "About Us" page for their respective contact details.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 Medixa. All rights reserved. | Government Engineering College Karwar</p>
+        </div>
+    </footer>
+
+    <script src="assets/js/main.js"></script>
+</body>
+</html>
+

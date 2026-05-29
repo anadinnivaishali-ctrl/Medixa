@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor Page | Medixa</title>
+    <link rel="stylesheet" href="../../assets/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background: #f8f9fa url('../../assets/images/background-doctor.svg') center/cover fixed;
+        }
+        body::before {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.8) 0%, rgba(240, 248, 255, 0.85) 50%, rgba(255, 255, 255, 0.8) 100%);
+        }
+        .doctor-page-wrapper {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            color: #333;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        .patient-header {
+            border-bottom: 2px solid #ddd;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+        .record-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        .record-table th {
+            background: var(--primary-color);
+            color: white;
+            padding: 10px;
+            font-size: 12px;
+            text-align: left;
+            border: 1px solid #ddd;
+        }
+        .record-table td {
+            padding: 8px;
+            border: 1px solid #ddd;
+        }
+        .record-table input,
+        .record-table textarea,
+        .record-table select {
+            width: 100%;
+            padding: 6px;
+            font-size: 11px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-family: 'Inter', sans-serif;
+        }
+        
+        /* Test selection styling */
+        .test-select-wrapper {
+            position: relative;
+        }
+        
+        .test-multi-select {
+            width: 100%;
+            padding: 8px;
+            font-size: 11px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            background: #ffffff;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .test-multi-select:hover,
+        .test-multi-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 2px 8px rgba(0, 230, 172, 0.1);
+            outline: none;
+        }
+        
+        .selected-tests-container {
+            margin-top: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            max-height: 140px;
+            overflow-y: auto;
+        }
+        
+        .selected-test-pill {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            background: #f5f7fb;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+            padding: 4px 8px;
+            font-size: 11px;
+        }
+        
+        .selected-test-pill button {
+            border: none;
+            background: transparent;
+            color: #ff5a5f;
+            cursor: pointer;
+            padding: 2px 4px;
+        }
+        
+        .selected-test-pill button:hover {
+            color: #c53030;
+        }
+        
+        .empty-selected-tests {
+            padding: 8px;
+            font-size: 10px;
+            color: #666;
+            background: #f8f9fa;
+            border-radius: 4px;
+            text-align: center;
+        }
+        
+        .test-select-info {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 6px;
+            font-size: 10px;
+            color: #666;
+            padding: 4px 8px;
+            background: #f8f9fa;
+            border-radius: 4px;
+        }
+        
+        .test-select-info i {
+            color: var(--primary-color);
+            font-size: 11px;
+        }
+        
+        .test-select-info span {
+            font-weight: 500;
+        }
+        
+        .record-table textarea {
+            resize: vertical;
+            min-height: 50px;
+        }
+        .doctor-page-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #ddd;
+        }
+        .nurse-medicine-item {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 5px;
+        }
+        .record-select-cell {
+            text-align: center;
+            vertical-align: middle;
+        }
+        #recordTableBody tr.selected-record {
+            background: #f0fff7;
+        }
+        #removeRecordBtn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <h3><i class="fas fa-user-md"></i> Doctor</h3>
+        </div>
+        
+        <ul class="sidebar-nav">
+            <li><a href="patient-login.html">
+                <i class="fas fa-user-injured"></i> Patient Login
+            </a></li>
+            <li><a href="doctor-page.html" class="active">
+                <i class="fas fa-file-alt"></i> Doctor Page
+            </a></li>
+            <li><a href="patient-final-report.html">
+                <i class="fas fa-file-medical"></i> Patient Final Report
+            </a></li>
+            <li><a href="test-report.html">
+                <i class="fas fa-vial"></i> Test Report
+            </a></li>
+        </ul>
+        
+        <div class="sidebar-footer">
+            <div class="sidebar-user">
+                <strong id="doctorName">Doctor Name</strong>
+            </div>
+            <a href="login.html" class="btn btn-secondary btn-block btn-small">
+                <i class="fas fa-sign-out-alt"></i> Sign Out
+            </a>
+        </div>
+    </div>
+    
+    <!-- Main Content -->
+    <div class="main-content">
+        <a href="patient-login.html" class="back-btn">
+            <i class="fas fa-arrow-left"></i> Back
+        </a>
+        
+        <div class="doctor-page-wrapper">
+            <!-- Patient Details (1/4 A4) -->
+            <div class="patient-header">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                    <h3 style="color: var(--primary-color); margin: 0;">
+                        <i class="fas fa-user"></i> Patient Details
+                    </h3>
+                    <div id="admissionControlContainer" style="display: none;">
+                        <button id="admitPatientBtn" class="btn btn-danger btn-small" onclick="toggleAdmissionStatus()" style="display: none;">
+                            <i class="fas fa-bed"></i> Mark as Admitted
+                        </button>
+                        <button id="dischargePatientBtn" class="btn btn-success btn-small" onclick="toggleAdmissionStatus()" style="display: none;">
+                            <i class="fas fa-sign-out-alt"></i> Mark as Discharged
+                        </button>
+                    </div>
+                </div>
+                <div id="patientHeaderDetails"></div>
+            </div>
+            
+            <hr style="border: 1px solid #ddd; margin: 20px 0;">
+            
+            <!-- Record Table -->
+            <div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                    <h4 style="color: var(--primary-color);">
+                        <i class="fas fa-clipboard-list"></i> Medical Records
+                    </h4>
+                    <div style="display: flex; gap: 10px;">
+                        <button class="btn btn-primary btn-small" onclick="addRecord()">
+                            <i class="fas fa-plus"></i> Add Record
+                        </button>
+                        <button class="btn btn-danger btn-small" onclick="removeSelectedRecord()" id="removeRecordBtn" style="display: none;" disabled>
+                            <i class="fas fa-trash"></i> Remove Selected
+                        </button>
+                    </div>
+                </div>
+                
+                <table class="record-table" id="recordTable">
+                    <thead>
+                        <tr>
+                            <th style="width: 55px;">Select</th>
+                            <th>Symptoms</th>
+                            <th>Cause</th>
+                            <th>Prescription</th>
+                            <th>Test</th>
+                            <th>Nurse</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recordTableBody">
+                        <!-- Records will be added here -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Footer -->
+            <div class="doctor-page-footer">
+                <div>
+                    <strong id="doctorSignature"></strong>
+                </div>
+                <div>
+                    <button class="btn btn-secondary" onclick="saveDoctorPageData()" style="margin-right: 10px;">
+                        <i class="fas fa-save"></i> Save
+                    </button>
+                    <button class="btn btn-primary" onclick="summarizeReport()">
+                        <i class="fas fa-file-alt"></i> Summarize
+                    </button>
+                    <button class="btn btn-secondary" onclick="dischargePatient()" style="margin-left: 10px;">
+                        <i class="fas fa-sign-out-alt"></i> Discharge
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <div id="message-container" style="margin-top: 20px;"></div>
+    </div>
+    
+    <script src="../../assets/js/main.js"></script>
+    <script src="../../assets/js/doctor.js"></script>
+    <script>
+        const doctorName = localStorage.getItem('doctor_name') || 'Doctor';
+        const doctorSpecialization = localStorage.getItem('doctor_specialization') || '';
+        document.getElementById('doctorName').textContent = doctorName;
+        document.getElementById('doctorSignature').textContent = `${doctorName} - ${doctorSpecialization}`;
+        
+        let records = [];
+        let selectedRecordId = null;
+        let isAdmitted = false;
+        
+        // Load patient details
+        const currentPatient = localStorage.getItem('current_patient');
+        if (currentPatient) {
+            const patient = JSON.parse(currentPatient);
+            displayPatientHeader(patient);
+            // Load tests and medicines first, then load doctor page
+            loadTestsAndMedicines().then(() => {
+                loadDoctorPage(patient.id);
+            });
+        } else {
+            // Still load tests and medicines even if no patient
+            loadTestsAndMedicines();
+        }
+        
+        let currentPatientData = null;
+        
+        function displayPatientHeader(patient) {
+            // Ensure admission_status exists, default to 'not_admitted'
+            if (!patient.admission_status) {
+                patient.admission_status = 'not_admitted';
+            }
+            
+            currentPatientData = patient;
+            const container = document.getElementById('patientHeaderDetails');
+            const admissionControlContainer = document.getElementById('admissionControlContainer');
+            const admitBtn = document.getElementById('admitPatientBtn');
+            const dischargeBtn = document.getElementById('dischargePatientBtn');
+            
+            const photoPath = patient.photo_path ? `../../${patient.photo_path}` : null;
+            const photoHtml = photoPath ? `<img src="${photoPath}" alt="Patient Photo" class="patient-photo" style="width: 80px; height: 80px; margin-bottom: 10px;" onerror="this.style.display='none'">` : '';
+            
+            const isAdmitted = patient.admission_status === 'admitted';
+            const admissionBadge = isAdmitted 
+                ? '<div style="background: #dc3545; color: white; padding: 8px 15px; border-radius: 6px; font-weight: bold; margin-bottom: 10px; display: inline-block; font-size: 14px;"><i class="fas fa-bed"></i> PATIENT IS ADMITTED</div>'
+                : '<div style="background: #6c757d; color: white; padding: 8px 15px; border-radius: 6px; font-weight: bold; margin-bottom: 10px; display: inline-block; font-size: 14px;"><i class="fas fa-home"></i> NOT ADMITTED</div>';
+            
+            // Show/hide admission control buttons
+            if (admissionControlContainer) {
+                admissionControlContainer.style.display = 'block';
+                if (isAdmitted) {
+                    admitBtn.style.display = 'none';
+                    dischargeBtn.style.display = 'inline-block';
+                } else {
+                    admitBtn.style.display = 'inline-block';
+                    dischargeBtn.style.display = 'none';
+                }
+            }
+            
+            container.innerHTML = `
+                ${photoHtml}
+                ${admissionBadge}
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 11px;">
+                    <div><strong>Name:</strong> ${patient.name}</div>
+                    <div><strong>Aadhaar:</strong> ${formatAadhaar(patient.aadhaar_number)}</div>
+                    <div><strong>DOB:</strong> ${formatDate(patient.date_of_birth)}</div>
+                    <div><strong>Age:</strong> ${patient.age} years | <strong>Gender:</strong> ${patient.gender}</div>
+                    <div style="grid-column: 1 / -1;"><strong>Address:</strong> ${patient.address}</div>
+                    ${patient.symptoms ? `<div style="grid-column: 1 / -1;"><strong>Symptoms:</strong> ${patient.symptoms}</div>` : ''}
+                </div>
+            `;
+        }
+        
+        async function toggleAdmissionStatus() {
+            if (!currentPatientData || !currentPatientData.id) {
+                showError('Patient information not available');
+                return;
+            }
+            
+            const currentStatus = currentPatientData.admission_status === 'admitted' ? 'admitted' : 'not_admitted';
+            const newStatus = currentStatus === 'admitted' ? 'not_admitted' : 'admitted';
+            const action = newStatus === 'admitted' ? 'admit' : 'discharge';
+            
+            if (!confirm(`Are you sure you want to ${action === 'admit' ? 'ADMIT' : 'DISCHARGE'} this patient?`)) {
+                return;
+            }
+            
+            try {
+                const response = await fetch('../../api/update_admission_status.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        patient_id: currentPatientData.id,
+                        admission_status: newStatus
+                    })
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showSuccess(`Patient ${action === 'admit' ? 'admitted' : 'discharged'} successfully`);
+                    // Update local patient data
+                    currentPatientData.admission_status = newStatus;
+                    // Update localStorage to persist the change
+                    localStorage.setItem('current_patient', JSON.stringify(currentPatientData));
+                    // Refresh patient header display
+                    displayPatientHeader(currentPatientData);
+                } else {
+                    showError(result.message || `Failed to ${action} patient`);
+                }
+            } catch (error) {
+                showError(`Network error: ${error.message}`);
+                console.error('Admission status update error:', error);
+            }
+        }
+        
+        async function loadDoctorPage(patientId) {
+            try {
+                const response = await fetch(`../../api/get_doctor_page.php?patient_id=${patientId}`);
+                const result = await response.json();
+                
+                // Ensure tests are loaded first to map test names to IDs
+                if (testsList.length === 0 || medicinesList.length === 0) {
+                    await loadTestsAndMedicines();
+                }
+                
+                if (result.success && result.records && result.records.length > 0) {
+                    records = result.records.map(r => {
+                        // Extract test IDs from test field (comma-separated test names)
+                        let test_ids = [];
+                        if (r.test && testsList.length > 0) {
+                            const testNames = r.test.split(', ').map(name => name.trim());
+                            test_ids = testsList
+                                .filter(test => testNames.includes(test.test_name))
+                                .map(test => test.id);
+                        }
+                        
+                        return {
+                            ...r,
+                            test_ids: test_ids
+                        };
+                    });
+                } else {
+                    records = [];
+                }
+                
+                selectedRecordId = records.length > 0 ? records[0].id : null;
+                renderRecords();
+                updateRemoveButton();
+            } catch (error) {
+                console.error('Error loading doctor page:', error);
+                showError('Failed to load doctor page data.');
+            }
+        }
+        
+        let testsList = [];
+        let medicinesList = [];
+        
+        // Load tests and medicines on page load
+        async function loadTestsAndMedicines() {
+            try {
+                const testsResponse = await fetch('../../api/get_tests.php');
+                if (!testsResponse.ok) {
+                    throw new Error(`HTTP error! status: ${testsResponse.status}`);
+                }
+                
+                const responseText = await testsResponse.text();
+                let testsData;
+                try {
+                    testsData = JSON.parse(responseText);
+                } catch (parseError) {
+                    console.error('Invalid JSON response from tests API:', responseText.substring(0, 200));
+                    throw new Error('Invalid response from server. Please check if database tables exist.');
+                }
+                if (testsData.success && testsData.tests && Array.isArray(testsData.tests)) {
+                    testsList = testsData.tests;
+                    console.log('Tests loaded:', testsList.length);
+                } else {
+                    console.error('Failed to load tests:', testsData);
+                    if (testsData.message) {
+                        console.warn('Tests API message:', testsData.message);
+                    }
+                    testsList = [];
+                }
+                
+                const medicinesResponse = await fetch('../../api/get_medicines.php');
+                if (!medicinesResponse.ok) {
+                    throw new Error(`HTTP error! status: ${medicinesResponse.status}`);
+                }
+                
+                const medicinesResponseText = await medicinesResponse.text();
+                let medicinesData;
+                try {
+                    medicinesData = JSON.parse(medicinesResponseText);
+                } catch (parseError) {
+                    console.error('Invalid JSON response from medicines API:', medicinesResponseText.substring(0, 200));
+                    throw new Error('Invalid response from server. Please check if database tables exist.');
+                }
+                if (medicinesData.success && medicinesData.medicines && Array.isArray(medicinesData.medicines)) {
+                    medicinesList = medicinesData.medicines;
+                    console.log('Medicines loaded:', medicinesList.length);
+                } else {
+                    console.error('Failed to load medicines:', medicinesData);
+                    if (medicinesData.message) {
+                        console.warn('Medicines API message:', medicinesData.message);
+                    }
+                    medicinesList = [];
+                }
+                
+                // Re-render records after loading tests and medicines
+                if (records.length > 0) {
+                    renderRecords();
+                }
+            } catch (error) {
+                console.error('Error loading tests/medicines:', error);
+                // Don't show error if it's just empty data
+                if (error.message && !error.message.includes('JSON')) {
+                    showError('Failed to load tests and medicines: ' + error.message);
+                }
+                testsList = [];
+                medicinesList = [];
+            }
+        }
+        
+        // Initialize on page load
+        loadTestsAndMedicines();
+        
+        function addRecord() {
+            const record = {
+                id: Date.now(),
+                symptoms: '',
+                cause: '',
+                prescription: '',
+                test: '',
+                test_ids: [],
+                nurse_medicines: [],
+                nurse_status: 'pending'
+            };
+            records.push(record);
+            selectedRecordId = record.id;
+            renderRecords();
+            updateRemoveButton();
+        }
+        
+        function removeSelectedRecord() {
+            if (!selectedRecordId) {
+                showError('Please select a record to remove.');
+                return;
+            }
+            
+            records = records.filter(r => r.id !== selectedRecordId);
+            selectedRecordId = records.length > 0 ? records[records.length - 1].id : null;
+            renderRecords();
+            updateRemoveButton();
+        }
+        
+        function selectRecord(id) {
+            if (!records.find(r => r.id === id)) {
+                return;
+            }
+            
+            selectedRecordId = id;
+            document.querySelectorAll('#recordTableBody tr').forEach(row => row.classList.remove('selected-record'));
+            const selectedRow = document.getElementById(`record-row-${id}`);
+            if (selectedRow) {
+                selectedRow.classList.add('selected-record');
+                const radio = selectedRow.querySelector('input[type="radio"]');
+                if (radio) {
+                    radio.checked = true;
+                }
+            }
+            updateRemoveButton();
+        }
+        
+        function updateRemoveButton() {
+            const removeBtn = document.getElementById('removeRecordBtn');
+            if (!removeBtn) return;
+            
+            if (records.length === 0) {
+                removeBtn.style.display = 'none';
+                return;
+            }
+            
+            removeBtn.style.display = 'inline-block';
+            removeBtn.disabled = !selectedRecordId;
+        }
+        
+        function renderRecords() {
+            const tbody = document.getElementById('recordTableBody');
+            tbody.innerHTML = '';
+            
+            if (!records || records.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" style="text-align: center; color: var(--text-muted); font-size: 12px;">
+                            No records yet. Click "Add Record" to get started.
+                        </td>
+                    </tr>
+                `;
+                updateRemoveButton();
+                return;
+            }
+            
+            records.forEach(record => {
+                const tr = document.createElement('tr');
+                tr.id = `record-row-${record.id}`;
+                if (record.id === selectedRecordId) {
+                    tr.classList.add('selected-record');
+                }
+                tr.addEventListener('click', () => selectRecord(record.id));
+                
+                const selectCell = `
+                    <td class="record-select-cell">
+                        <input type="radio" name="recordSelection" ${record.id === selectedRecordId ? 'checked' : ''} 
+                               onclick="event.stopPropagation(); selectRecord(${record.id});">
+                    </td>
+                `;
+                
+                // Build symptoms cell (readonly, from receptionist)
+                const symptomsCell = `
+                    <td>
+                        <textarea readonly placeholder="Symptoms (from receptionist)">${record.symptoms || ''}</textarea>
+                    </td>
+                `;
+                
+                // Build cause cell with voice assistant
+                const causeCell = `
+                    <td>
+                        <div style="position: relative;">
+                            <textarea id="cause-${record.id}" onchange="updateRecord(${record.id}, 'cause', this.value)" 
+                                      placeholder="e.g., Stomach ache">${record.cause || ''}</textarea>
+                            <button class="btn btn-secondary btn-small" onclick="startVoiceInput('cause-${record.id}')" 
+                                    style="position: absolute; right: 5px; top: 5px; padding: 4px 8px;" title="Voice Input">
+                                <i class="fas fa-microphone"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                
+                // Build prescription cell with voice assistant
+                const prescriptionCell = `
+                    <td>
+                        <div style="position: relative;">
+                            <textarea id="prescription-${record.id}" onchange="updateRecord(${record.id}, 'prescription', this.value)" 
+                                      placeholder="e.g., Antacid">${record.prescription || ''}</textarea>
+                            <button class="btn btn-secondary btn-small" onclick="startVoiceInput('prescription-${record.id}')" 
+                                    style="position: absolute; right: 5px; top: 5px; padding: 4px 8px;" title="Voice Input">
+                                <i class="fas fa-microphone"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                
+                // Build test cell with dropdown + selected list
+                const selectedTests = record.test_ids || [];
+                const testsAvailable = Array.isArray(testsList) && testsList.length > 0;
+                let testOptions = '';
+                
+                if (testsAvailable) {
+                    testOptions = testsList.map(test => {
+                        const cost = parseFloat(test.cost || 0).toFixed(2);
+                        return `<option value="${test.id}">${test.test_name} - ₹${cost}</option>`;
+                    }).join('');
+                }
+                
+                const selectedTestPills = selectedTests.length > 0
+                    ? selectedTests.map(testId => {
+                        const testData = testsList.find(t => t.id === testId);
+                        const displayName = testData ? testData.test_name : `Test #${testId}`;
+                        return `
+                            <div class="selected-test-pill">
+                                <span>${displayName}</span>
+                                <button type="button" onclick="removeTestFromRecord(${record.id}, ${testId})" title="Remove test">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                        `;
+                    }).join('')
+                    : '<div class="empty-selected-tests">No tests added yet.</div>';
+                
+                const selectedCount = selectedTests.length;
+                const testCell = `
+                    <td>
+                        <div class="test-select-wrapper">
+                            <select id="test-${record.id}" class="test-multi-select" onchange="addTestToRecord(${record.id})" ${testsAvailable ? '' : 'disabled'}>
+                                ${testsAvailable ? '<option value="">Select Test</option>' : '<option value="">No tests available</option>'}
+                                ${testsAvailable ? testOptions : ''}
+                            </select>
+                            <div class="selected-tests-container">
+                                ${selectedTestPills}
+                            </div>
+                            <div class="test-select-info">
+                                <i class="fas fa-info-circle"></i>
+                                <span>${selectedCount > 0 ? `${selectedCount} test(s) added` : 'Select a test to add it to this record'}</span>
+                            </div>
+                        </div>
+                    </td>
+                `;
+                
+                // Build nurse cell with medicine dropdown
+                let medicineOptions = '';
+                if (medicinesList && medicinesList.length > 0) {
+                    medicineOptions = medicinesList.map(med => 
+                        `<option value="${med.medicine_name} ${med.dosage}">${med.medicine_name} - ${med.dosage}</option>`
+                    ).join('');
+                } else {
+                    medicineOptions = '<option value="">No medicines available. Please refresh.</option>';
+                }
+                const nurseCell = `
+                    <td>
+                        <div id="nurse-${record.id}">
+                            ${record.nurse_medicines ? record.nurse_medicines.map((med, idx) => `
+                                <div class="nurse-medicine-item">
+                                    <input type="text" value="${med}" readonly style="flex: 1;">
+                                    <button class="btn btn-secondary btn-small" onclick="removeNurseMedicine(${record.id}, ${idx})">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                            `).join('') : ''}
+                            <select id="medicine-select-${record.id}" onchange="addNurseMedicineFromList(${record.id})" 
+                                    style="width: 100%; margin-top: 5px;">
+                                <option value="">Select Medicine</option>
+                                ${medicineOptions}
+                            </select>
+                        </div>
+                    </td>
+                `;
+                
+                // Build action cell
+                const actionCell = `
+                    <td>
+                        <span id="action-${record.id}" style="padding: 4px 8px; border-radius: 4px; font-size: 11px; 
+                            background: ${record.nurse_status === 'done' ? 'var(--success)' : 'var(--warning)'}; 
+                            color: white;">
+                            ${record.nurse_status === 'done' ? 'Done' : 'Pending'}
+                        </span>
+                    </td>
+                `;
+                
+                tr.innerHTML = selectCell + symptomsCell + causeCell + prescriptionCell + testCell + nurseCell + actionCell;
+                tbody.appendChild(tr);
+            });
+            
+            updateRemoveButton();
+        }
+        
+        // Voice input function
+        function startVoiceInput(elementId) {
+            if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+                showError('Voice input not supported in this browser');
+                return;
+            }
+            
+            // SpeechRecognition requires HTTPS (or localhost); show actionable error if not secure
+            const isLocalhost = ['localhost', '127.0.0.1'].includes(window.location.hostname);
+            if (window.location.protocol !== 'https:' && !isLocalhost) {
+                showError('Voice dictation needs HTTPS. Please access Medixa over https:// or run locally.');
+                return;
+            }
+            
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            const recognition = new SpeechRecognition();
+            recognition.lang = 'en-US';
+            recognition.continuous = false;
+            recognition.interimResults = false;
+            
+            const textarea = document.getElementById(elementId);
+            const recordId = parseInt(elementId.split('-')[1]);
+            
+            recognition.onresult = function(event) {
+                const transcript = event.results[0][0].transcript;
+                textarea.value = transcript;
+                updateRecord(recordId, elementId.startsWith('cause') ? 'cause' : 'prescription', transcript);
+                showSuccess('Voice input captured!');
+            };
+            
+            recognition.onerror = function(event) {
+                if (event.error === 'network') {
+                    showError('Voice service unreachable. Check your internet or use HTTPS.');
+                } else if (event.error === 'not-allowed') {
+                    showError('Microphone access denied. Please allow mic permission.');
+                } else {
+                    showError('Voice recognition error: ' + event.error);
+                }
+            };
+            
+            try {
+                recognition.start();
+                showSuccess('Listening... Speak now.');
+            } catch (err) {
+                showError('Unable to start voice input: ' + err.message);
+            }
+        }
+        
+        // Test management
+        function addTestToRecord(recordId) {
+            const select = document.getElementById(`test-${recordId}`);
+            if (!select) return;
+            
+            const value = parseInt(select.value);
+            if (!value) return;
+            
+            const record = records.find(r => r.id === recordId);
+            if (!record) return;
+            
+            if (!Array.isArray(record.test_ids)) {
+                record.test_ids = [];
+            }
+            
+            if (record.test_ids.includes(value)) {
+                showError('Test already added to this record.');
+                select.value = '';
+                return;
+            }
+            
+            record.test_ids.push(value);
+            updateRecordTests(record);
+            renderRecords();
+            
+            // Send only the newly added test to billing; test departments receive entries after billing is marked paid
+            sendTestsToBilling(recordId, [value]);
+            
+            select.value = '';
+        }
+        
+        function removeTestFromRecord(recordId, testId) {
+            const record = records.find(r => r.id === recordId);
+            if (!record || !Array.isArray(record.test_ids)) {
+                return;
+            }
+            
+            record.test_ids = record.test_ids.filter(id => id !== testId);
+            updateRecordTests(record);
+            renderRecords();
+        }
+        
+        function updateRecordTests(record) {
+            if (!record.test_ids || record.test_ids.length === 0) {
+                record.test = '';
+                return;
+            }
+            
+            const names = record.test_ids
+                .map(id => {
+                    const test = testsList.find(t => t.id === id);
+                    return test ? test.test_name : '';
+                })
+                .filter(Boolean);
+            record.test = names.join(', ');
+        }
+        
+        // Send tests to billing
+        async function sendTestsToBilling(recordId, testIds) {
+            if (!Array.isArray(testIds) || testIds.length === 0) return;
+            const normalizedIds = testIds.map(id => parseInt(id)).filter(id => id);
+            if (normalizedIds.length === 0) return;
+            
+            const patient = JSON.parse(localStorage.getItem('current_patient'));
+            if (!patient) return;
+            
+            try {
+                const billingItems = testsList
+                    .filter(test => normalizedIds.includes(test.id))
+                    .map(test => ({
+                        test_name: test.test_name,
+                        amount: test.cost
+                    }));
+                
+                if (billingItems.length === 0) {
+                    return;
+                }
+                
+                const response = await fetch('../../api/send_tests_to_billing.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        patient_id: patient.id,
+                        billing_items: billingItems
+                    })
+                });
+                
+                const result = await response.json();
+                if (result.success) {
+                    showSuccess('Tests added to billing!');
+                }
+            } catch (error) {
+                console.error('Error sending tests to billing:', error);
+            }
+        }
+        
+        // Add medicine from dropdown
+        function addNurseMedicineFromList(recordId) {
+            const select = document.getElementById(`medicine-select-${recordId}`);
+            const selectedMedicine = select.value;
+            
+            if (selectedMedicine) {
+                const record = records.find(r => r.id === recordId);
+                if (record) {
+                    if (!record.nurse_medicines) record.nurse_medicines = [];
+                    // Format: "Medicine Name - Dosage"
+                    record.nurse_medicines.push(selectedMedicine);
+                    renderRecords();
+                    
+                    // Auto-save to update nurse_instructions
+                    saveDoctorPage();
+                }
+                select.value = '';
+            }
+        }
+        
+        function updateRecord(id, field, value) {
+            const record = records.find(r => r.id === id);
+            if (record) {
+                record[field] = value;
+            }
+        }
+        
+        // Keep old function for backward compatibility
+        function addNurseMedicine(recordId) {
+            addNurseMedicineFromList(recordId);
+        }
+        
+        function removeNurseMedicine(recordId, index) {
+            const record = records.find(r => r.id === recordId);
+            if (record && record.nurse_medicines) {
+                record.nurse_medicines.splice(index, 1);
+                renderRecords();
+            }
+        }
+        
+        async function summarizeReport() {
+            const patient = JSON.parse(localStorage.getItem('current_patient'));
+            if (!patient) {
+                showError('Patient not found');
+                return;
+            }
+            
+            // Save doctor page first
+            await saveDoctorPage();
+            
+            // Create summary
+            const summary = createSummary();
+            const medicines = extractMedicines();
+            
+            try {
+                const response = await fetch('../../api/summarize_report.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        patient_id: patient.id,
+                        doctor_id: localStorage.getItem('doctor_id'),
+                        summary: summary,
+                        medicines: medicines
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showSuccess('Report summarized and sent to patient portal!');
+                } else {
+                    showError(result.message || 'Failed to summarize report');
+                }
+            } catch (error) {
+                showError('Network error. Please try again.');
+                console.error('Summarize error:', error);
+            }
+        }
+        
+        function createSummary() {
+            // Convert medical terms to simple language
+            let summary = 'Patient visited with the following conditions:\n\n';
+            records.forEach((record, index) => {
+                if (record.cause) {
+                    summary += `${index + 1}. ${record.cause}\n`;
+                    if (record.prescription) {
+                        summary += `   Treatment: ${record.prescription}\n`;
+                    }
+                }
+            });
+            return summary;
+        }
+        
+        function extractMedicines() {
+            const medicines = [];
+            records.forEach(record => {
+                if (record.prescription) {
+                    medicines.push(record.prescription);
+                }
+                if (record.nurse_medicines) {
+                    medicines.push(...record.nurse_medicines);
+                }
+            });
+            return medicines.join(', ');
+        }
+        
+        async function saveDoctorPage() {
+            const patient = JSON.parse(localStorage.getItem('current_patient'));
+            if (!patient) {
+                showError('Patient not found');
+                return false;
+            }
+            
+            const doctorId = localStorage.getItem('doctor_id');
+            if (!doctorId) {
+                showError('Doctor ID not found. Please login again.');
+                return false;
+            }
+            
+            try {
+                const response = await fetch('../../api/save_doctor_page.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        patient_id: patient.id,
+                        doctor_id: doctorId,
+                        records: records
+                    })
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const responseText = await response.text();
+                let result;
+                try {
+                    result = JSON.parse(responseText);
+                } catch (parseError) {
+                    console.error('Invalid JSON response:', responseText.substring(0, 200));
+                    throw new Error('Invalid response from server');
+                }
+                
+                if (!result.success) {
+                    console.error('Save error response:', result);
+                    showError(result.message || 'Failed to save');
+                }
+                return result.success;
+            } catch (error) {
+                console.error('Save error:', error);
+                showError('Network error: ' + error.message);
+                return false;
+            }
+        }
+        
+        async function saveDoctorPageData() {
+            if (records.length === 0) {
+                showError('No records to save. Please add at least one record.');
+                return;
+            }
+            
+            const success = await saveDoctorPage();
+            if (success) {
+                showSuccess('Doctor page data saved successfully!');
+                
+                // Send all selected tests to billing after save
+                const patient = JSON.parse(localStorage.getItem('current_patient'));
+                if (patient) {
+                    let allBillingItems = [];
+                    
+                    records.forEach(record => {
+                        if (record.test_ids && record.test_ids.length > 0) {
+                            const selectedTests = testsList.filter(t => record.test_ids.includes(t.id));
+                            selectedTests.forEach(test => {
+                                allBillingItems.push({
+                                    test_name: test.test_name,
+                                    amount: test.cost
+                                });
+                            });
+                        }
+                    });
+                    
+                    // Send all tests to billing at once
+                    if (allBillingItems.length > 0) {
+                        try {
+                            const response = await fetch('../../api/send_tests_to_billing.php', {
+                                method: 'POST',
+                                headers: {
+                                    'Content-Type': 'application/json'
+                                },
+                                body: JSON.stringify({
+                                    patient_id: patient.id,
+                                    billing_items: allBillingItems
+                                })
+                            });
+                            
+                            const result = await response.json();
+                            if (result.success) {
+                                showSuccess('Tests sent to billing successfully!');
+                            }
+                        } catch (error) {
+                            console.error('Error sending tests to billing:', error);
+                        }
+                    }
+                }
+            } else {
+                showError('Failed to save data. Please try again.');
+            }
+        }
+        
+        async function dischargePatient() {
+            if (!confirm('Are you sure you want to discharge this patient?')) {
+                return;
+            }
+            
+            await saveDoctorPage();
+            showSuccess('Patient discharged successfully!');
+        }
+    </script>
+</body>
+</html>
+
