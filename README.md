@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Medixa - Smart Healthcare Management System
 
 A comprehensive, secure, and paperless hospital management system designed to interconnect all hospital modules efficiently.
@@ -209,3 +210,7 @@ For issues or questions, please refer to the project documentation or contact th
 
 **Note**: This is a demo system. For production use, implement proper security measures, real Aadhaar API integration, and comply with healthcare data regulations.
 
+=======
+# Medixa
+Medixa is a healthcare management system that streamlines patient records, appointments, doctor management, and hospital workflows using modern web technologies.
+>>>>>>> 51f9a6de5979c4b9cd370fe7afd1a988863a3865
